@@ -196,3 +196,22 @@ all Core Data rows) before any screen loads. `<name>:<count>` arguments still
 seed playlists; parsing lives in `UITestLaunchArguments`, which ignores
 arguments it does not recognise. Other app state (UserDefaults such as the
 server address) is not reset; no UI test depends on it today.
+
+### 2026-12-05: UIScene lifecycle (required by the iOS 27 SDK)
+
+Built with Xcode 27, the app stopped at launch on every device and simulator
+(`EXC_BREAKPOINT` in
+`_UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`): apps built
+with the iOS 27 SDK must adopt the UIScene lifecycle. CI did not catch it
+because GitHub's runners still have only Xcode 26 (the setup action picks the
+newest installed Xcode, so CI moves to 27 by itself once it is there; until
+then run `scripts/test.sh` locally with Xcode 27 before shipping).
+
+Info.plist now has a `UIApplicationSceneManifest` with one window scene whose
+delegate is `SceneDelegate` and whose storyboard is `Main`
+(`UIMainStoryboardFile` is gone). `SceneDelegate` only owns the window; the
+storyboard builds the UI. `AppDelegate` keeps app-wide setup (audio session,
+logging, Core Data, background URL sessions). Under scenes UIKit no longer
+calls the app-level foreground/background callbacks, so put new
+foreground/background work in `SceneDelegate`. `SceneLifecycleTests` checks
+the running app is in a `SceneDelegate` scene with the storyboard's window.
