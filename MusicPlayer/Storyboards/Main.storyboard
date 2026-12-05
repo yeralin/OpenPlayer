@@ -956,7 +956,7 @@
                                             <action selector="cancelTapped:" destination="b3b-NK-W9D" id="NX7-zz-Gxm"/>
                                         </connections>
                                     </barButtonItem>
-                                    <barButtonItem width="215" style="plain" systemItem="fixedSpace" id="M1n-al-uum"/>
+                                    <barButtonItem style="plain" systemItem="flexibleSpace" id="M1n-al-uum"/>
                                     <barButtonItem title="Done" width="30" id="wPS-Zw-204">
                                         <connections>
                                             <action selector="doneTapped:" destination="b3b-NK-W9D" id="4aY-y6-Rqx"/>
