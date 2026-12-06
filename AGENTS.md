@@ -83,9 +83,11 @@ branch head; older commits skip the UI tests. A per-branch
 concurrency group still cancels a UI run that is overtaken mid-way.
 `scripts/test.sh` enables per-test time limits so a hung test fails with a
 report instead of running into the job timeout, prints each failed test with
-its message at the end of the log, boots the simulator while the app builds
-(the first UI test's launch otherwise lands on a still-busy simulator and can
-pass XCTest's 120 s launch limit), and builds with only the default toolchain
+its message at the end of the log, for UI tests boots the simulator while the
+app builds (the first UI test's launch otherwise lands on a still-busy
+simulator and can pass XCTest's 120 s launch limit; the boot slows the build
+from about 1 to 6-10 minutes on CI, so unit-only runs skip it), and builds
+with only the default toolchain
 (`TOOLCHAINS=com.apple.dt.toolchain.XcodeDefault`), because the runner's Metal
 toolchain otherwise adds a missing library search path to every link.
 `scripts/report-warnings.sh` lists the build's warnings at the end of the
