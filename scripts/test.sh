@@ -31,10 +31,29 @@ common_args=(
   TOOLCHAINS=com.apple.dt.toolchain.XcodeDefault
 )
 
+mkdir -p build/logs
+
+# Boot the simulator while the app builds. Otherwise xcodebuild boots it when
+# the tests start, and the first test's app launch runs while the freshly
+# booted simulator is still busy: on CI that launch took 30 s, then 80 s, then
+# went past XCTest's 120 s launch limit. `bootstatus -b` boots the simulator
+# if needed and returns once it has finished booting; an already booted
+# simulator returns at once.
+xcrun simctl bootstatus "$udid" -b > build/logs/simulator-boot.log 2>&1 &
+boot_pid=$!
+
 echo "==> Building for testing on simulator ${udid}"
 # -quiet prints only warnings and errors; keep them for scripts/report-warnings.sh.
-mkdir -p build/logs
 xcodebuild build-for-testing "${common_args[@]}" -quiet 2>&1 | tee build/logs/build.log
+
+echo "==> Waiting for the simulator to finish booting"
+boot_wait_start=$SECONDS
+if ! wait "$boot_pid"; then
+  cat build/logs/simulator-boot.log
+  echo "Could not boot simulator ${udid}" >&2
+  exit 1
+fi
+echo "Simulator ready (waited $((SECONDS - boot_wait_start)) s after the build)"
 
 # Usage: run_suite <name> <test target> <per-test time limit in seconds>
 run_suite() {
